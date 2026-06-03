@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class JaminanRequest extends FormRequest
 {
@@ -23,8 +24,14 @@ class JaminanRequest extends FormRequest
     {
         $isUpdate = $this->isMethod('patch') || $this->isMethod('put');
 
+        $jaminanId = $this->route('jaminan')?->id;
+
         return [
-            'pinjaman_id'   => ['required', 'exists:pinjamans,id'],
+            'pinjaman_id'   => [
+                'required',
+                'exists:pinjamans,id',
+                Rule::unique('jaminans', 'pinjaman_id')->ignore($jaminanId),
+            ],
             'jenis_jaminan' => ['required', 'string', 'max:100'],
             'nama_jaminan'  => ['required', 'string', 'max:255'],
             'nilai_taksir'  => ['nullable', 'numeric', 'min:0'],

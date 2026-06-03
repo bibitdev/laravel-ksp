@@ -97,7 +97,13 @@ class JaminanController extends Controller
     public function edit(Jaminan $jaminan): View
     {
         $jaminan->load(['pinjaman.anggota']);
-        $pinjamans = Pinjaman::with('anggota')->orderByDesc('tanggal_pengajuan')->get();
+        $pinjamans = Pinjaman::with('anggota')
+            ->where(function ($query) use ($jaminan) {
+                $query->whereDoesntHave('jaminan')
+                    ->orWhere('id', $jaminan->pinjaman_id);
+            })
+            ->orderByDesc('tanggal_pengajuan')
+            ->get();
 
         return view('jaminan.edit', compact('jaminan', 'pinjamans'));
     }

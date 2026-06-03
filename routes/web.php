@@ -43,14 +43,17 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware('role:admin')->group(function () {
 
         // Anggota
-        Route::resource('anggota', AnggotaController::class);
+        Route::resource('anggota', AnggotaController::class)
+            ->parameters(['anggota' => 'anggota']);
 
         // Kategori Dokumen
         Route::resource('kategori-dokumen', KategoriDokumenController::class)
-            ->except(['show']);
+            ->except(['show'])
+            ->parameters(['kategori-dokumen' => 'kategoriDokumen']);
 
         // Dokumen (termasuk pencarian, unduh & preview)
-        Route::resource('dokumen', DokumenController::class);
+        Route::resource('dokumen', DokumenController::class)
+            ->parameters(['dokumen' => 'dokumen']);
         Route::get('/dokumen/{dokumen}/download', [DokumenController::class, 'download'])
             ->name('dokumen.download');
         Route::get('/dokumen/{dokumen}/preview', [DokumenController::class, 'preview'])

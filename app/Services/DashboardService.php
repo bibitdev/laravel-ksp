@@ -85,6 +85,19 @@ class DashboardService
     }
 
     /**
+     * Ambil 5 angsuran jatuh tempo (terdekat/terlambat) beserta relasi pinjaman & anggota.
+     */
+    public function getAngsuranJatuhTempoList(int $limit = 5): Collection
+    {
+        return Angsuran::with(['pinjaman.anggota'])
+            ->whereIn('status', ['belum', 'terlambat'])
+            ->where('tanggal_jatuh_tempo', '<=', now()->addDays(7)->toDateString())
+            ->orderBy('tanggal_jatuh_tempo')
+            ->limit($limit)
+            ->get();
+    }
+
+    /**
      * Ambil angsuran yang sudah lewat jatuh tempo dan belum dibayar.
      */
     public function getAngsuranTerlambat(): int
@@ -114,8 +127,9 @@ class DashboardService
             'total_pinjaman_pending' => $this->getTotalPinjamanPending(),
 
             // Angsuran info
-            'angsuran_jatuh_tempo' => $this->getAngsuranJatuhTempoBulanIni(),
-            'angsuran_terlambat'   => $this->getAngsuranTerlambat(),
+            'angsuran_jatuh_tempo'      => $this->getAngsuranJatuhTempoBulanIni(),
+            'angsuran_terlambat'        => $this->getAngsuranTerlambat(),
+            'angsuran_jatuh_tempo_list' => $this->getAngsuranJatuhTempoList(),
 
             // Data tabel
             'dokumen_terbaru' => $this->getDokumenTerbaru(),

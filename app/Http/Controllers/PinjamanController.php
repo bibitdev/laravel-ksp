@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\PinjamanRequest;
 use App\Models\Anggota;
 use App\Models\Pinjaman;
+use App\Services\AngsuranService;
 use App\Services\PinjamanService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -13,7 +14,8 @@ use Illuminate\View\View;
 class PinjamanController extends Controller
 {
     public function __construct(
-        private readonly PinjamanService $pinjamanService
+        private readonly PinjamanService $pinjamanService,
+        private readonly AngsuranService $angsuranService
     ) {}
 
     // ────────────────────────────────────────────────────────────────
@@ -108,15 +110,19 @@ class PinjamanController extends Controller
             (float) $pinjaman->bunga_persen,
             (int)   $pinjaman->tenor_bulan
         );
-        $sisaPinjaman  = $this->pinjamanService->hitungSisaPinjaman($pinjaman);
+        $sisaPinjaman   = $this->pinjamanService->hitungSisaPinjaman($pinjaman);
         $jadwalAngsuran = $this->pinjamanService->generateJadwalAngsuran($pinjaman);
+        $totalTerbayar  = $this->angsuranService->getTotalTerbayar($pinjaman);
+        $persentase     = $this->angsuranService->getPersentasePelunasan($pinjaman);
 
         return view('pinjaman.show', compact(
             'pinjaman',
             'totalBunga',
             'totalKembalian',
             'sisaPinjaman',
-            'jadwalAngsuran'
+            'jadwalAngsuran',
+            'totalTerbayar',
+            'persentase'
         ));
     }
 
@@ -192,6 +198,10 @@ class PinjamanController extends Controller
         }
 
         $pinjaman->update($data);
+
+        if ($request->status === 'disetujui') {
+            $this->pinjamanService->ensureJadwalAngsuranTersimpan($pinjaman->fresh());
+        }
 
         $label = match($request->status) {
             'disetujui' => 'disetujui',

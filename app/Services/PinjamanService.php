@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Angsuran;
 use App\Models\Pinjaman;
 use Illuminate\Support\Collection;
 
@@ -65,6 +66,33 @@ class PinjamanService
         }
 
         return $jadwal;
+    }
+
+    /**
+     * Pastikan jadwal angsuran pinjaman sudah tersimpan di database.
+     *
+     * @return Collection<int, Angsuran>
+     */
+    public function ensureJadwalAngsuranTersimpan(Pinjaman $pinjaman): Collection
+    {
+        if ($pinjaman->angsurans()->exists()) {
+            return $pinjaman->angsurans()->orderBy('ke_angsuran')->get();
+        }
+
+        $jadwal = $this->generateJadwalAngsuran($pinjaman);
+
+        return $jadwal->map(function (array $item) use ($pinjaman) {
+            return Angsuran::create([
+                'pinjaman_id'         => $pinjaman->id,
+                'anggota_id'          => $pinjaman->anggota_id,
+                'ke_angsuran'         => $item['ke_angsuran'],
+                'jumlah_angsuran'     => $item['jumlah_angsuran'],
+                'jumlah_pokok'        => $item['jumlah_pokok'],
+                'jumlah_bunga'        => $item['jumlah_bunga'],
+                'tanggal_jatuh_tempo' => $item['tanggal_jatuh_tempo'],
+                'status'              => 'belum',
+            ]);
+        });
     }
 
     /**

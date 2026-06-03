@@ -1,381 +1,251 @@
 <x-app-layout>
-    <x-slot name="title">Detail Pinjaman — {{ $pinjaman->nomor_pinjaman }}</x-slot>
+    <x-slot name="title">Detail Pinjaman - {{ $pinjaman->nomor_pinjaman }}</x-slot>
 
     <x-slot name="header">
         <div class="flex items-center gap-3">
-            <a href="{{ route('pinjaman.index') }}"
-               class="p-2 rounded-xl text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-all">
+            <a href="{{ route('pinjaman.index') }}" class="p-2 rounded-xl text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-all">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
                 </svg>
             </a>
             <div>
                 <h2 class="text-xl font-bold text-gray-900">Detail Pinjaman</h2>
-                <p class="text-sm text-gray-500 mt-0.5">Informasi lengkap pinjaman anggota</p>
+                <p class="text-sm text-gray-500 mt-0.5">{{ $pinjaman->nomor_pinjaman }} - {{ $pinjaman->anggota->nama ?? '-' }}</p>
             </div>
         </div>
         <div class="flex items-center gap-2">
-            <a href="{{ route('pinjaman.edit', $pinjaman) }}" id="btn-edit-pinjaman"
-               class="inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm transition-all">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
-                </svg>
+            <a href="{{ route('pinjaman.edit', $pinjaman) }}" class="inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm transition-all">
                 Edit
             </a>
-            <form method="POST" action="{{ route('pinjaman.destroy', $pinjaman) }}"
-                  id="form-hapus-pinjaman"
-                  onsubmit="return confirm('Hapus pinjaman {{ $pinjaman->nomor_pinjaman }}?')">
-                @csrf @method('DELETE')
-                <button type="submit" id="btn-hapus-pinjaman"
-                        class="inline-flex items-center gap-2 bg-white hover:bg-red-50 border border-gray-200 hover:border-red-300 text-gray-600 hover:text-red-600 text-sm font-medium px-4 py-2.5 rounded-xl transition-all">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                    </svg>
-                    Hapus
-                </button>
-            </form>
         </div>
     </x-slot>
 
-    <div class="max-w-4xl mx-auto space-y-5">
+    @php
+        $statusCfg = match($pinjaman->status) {
+            'pending' => ['bg-yellow-100 text-yellow-700', 'Pending'],
+            'disetujui' => ['bg-amber-100 text-amber-700', 'Disetujui'],
+            'ditolak' => ['bg-red-100 text-red-700', 'Ditolak'],
+            'lunas' => ['bg-emerald-100 text-emerald-700', 'Lunas'],
+            default => ['bg-gray-100 text-gray-600', ucfirst($pinjaman->status)],
+        };
+    @endphp
 
-        {{-- ══ HERO CARD ══════════════════════════════════════════════ --}}
-        @php
-            $statusCfg = match($pinjaman->status) {
-                'pending'   => ['from-yellow-500 to-yellow-600', 'bg-yellow-500',  'Pending',   'bg-yellow-100 text-yellow-800'],
-                'disetujui' => ['from-amber-500 to-orange-500',  'bg-amber-500',   'Berjalan',  'bg-amber-100 text-amber-800'],
-                'ditolak'   => ['from-red-600 to-red-700',       'bg-red-600',     'Ditolak',   'bg-red-100 text-red-800'],
-                'lunas'     => ['from-emerald-600 to-emerald-700','bg-emerald-600','Lunas',     'bg-emerald-100 text-emerald-800'],
-                default     => ['from-gray-500 to-gray-600',     'bg-gray-500',    ucfirst($pinjaman->status), 'bg-gray-100 text-gray-700'],
-            };
-        @endphp
-
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-            <div class="h-20 bg-gradient-to-r {{ $statusCfg[0] }}"></div>
-            <div class="px-6 pb-6">
-                <div class="flex items-end justify-between -mt-8 mb-4">
-                    <div class="w-16 h-16 {{ $statusCfg[1] }} rounded-2xl border-4 border-white shadow-md flex items-center justify-center">
-                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                        </svg>
-                    </div>
-                    <div class="mt-10 text-right">
-                        <p class="text-3xl font-bold text-gray-900">
-                            Rp {{ number_format($pinjaman->jumlah_pinjaman, 0, ',', '.') }}
-                        </p>
-                        <p class="text-sm text-gray-500 mt-0.5">Pokok pinjaman</p>
-                    </div>
-                </div>
-                <div class="flex items-center justify-between">
-                    <div>
-                        <h1 class="text-lg font-bold text-gray-900">{{ $pinjaman->anggota->nama ?? '—' }}</h1>
-                        <div class="flex items-center gap-2 mt-1">
-                            <span class="font-mono text-xs font-semibold text-blue-700 bg-blue-50 px-2 py-1 rounded-lg">
-                                {{ $pinjaman->nomor_pinjaman }}
-                            </span>
-                            <span class="text-gray-300">•</span>
-                            <span class="text-xs font-mono text-gray-400">{{ $pinjaman->anggota->nomor_anggota ?? '' }}</span>
-                        </div>
-                    </div>
-                    <span class="inline-flex items-center px-3 py-1.5 rounded-full text-sm font-semibold {{ $statusCfg[3] }}">
-                        {{ $statusCfg[2] }}
+    <div class="max-w-6xl mx-auto space-y-5">
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+            <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-5">
+                <div>
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold {{ $statusCfg[0] }}">
+                        {{ $statusCfg[1] }}
                     </span>
+                    <h1 class="mt-3 text-2xl font-bold text-gray-900">Rp {{ number_format($pinjaman->jumlah_pinjaman, 0, ',', '.') }}</h1>
+                    <p class="mt-1 text-sm text-gray-500">{{ $pinjaman->tenor_bulan }} bulan - bunga {{ number_format($pinjaman->bunga_persen, 2, ',', '.') }}% per bulan</p>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 w-full lg:w-auto">
+                    <div class="bg-blue-50 rounded-xl p-4">
+                        <p class="text-xs font-semibold text-blue-600 uppercase">Angsuran/Bln</p>
+                        <p class="mt-1 text-lg font-bold text-gray-900">Rp {{ number_format($pinjaman->angsuran_per_bulan, 0, ',', '.') }}</p>
+                    </div>
+                    <div class="bg-emerald-50 rounded-xl p-4">
+                        <p class="text-xs font-semibold text-emerald-600 uppercase">Total Bayar</p>
+                        <p class="mt-1 text-lg font-bold text-gray-900">Rp {{ number_format($totalKembalian, 0, ',', '.') }}</p>
+                    </div>
+                    <div class="bg-red-50 rounded-xl p-4">
+                        <p class="text-xs font-semibold text-red-600 uppercase">Sisa Pokok</p>
+                        <p class="mt-1 text-lg font-bold text-gray-900">Rp {{ number_format($sisaPinjaman, 0, ',', '.') }}</p>
+                    </div>
                 </div>
             </div>
         </div>
 
-        {{-- ══ KALKULASI (4 kolom) ════════════════════════════════════ --}}
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
-                <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Total Bunga</p>
-                <p class="text-lg font-bold text-gray-900 truncate">Rp {{ number_format($totalBunga, 0, ',', '.') }}</p>
-                <p class="text-xs text-gray-400 mt-1">{{ $pinjaman->bunga_persen }}%/bln × {{ $pinjaman->tenor_bulan }} bln</p>
-            </div>
-            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
-                <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Total Bayar</p>
-                <p class="text-lg font-bold text-gray-900 truncate">Rp {{ number_format($totalKembalian, 0, ',', '.') }}</p>
-                <p class="text-xs text-gray-400 mt-1">Pokok + bunga</p>
-            </div>
-            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
-                <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Angsuran/Bln</p>
-                <p class="text-lg font-bold text-gray-900 truncate">Rp {{ number_format($pinjaman->angsuran_per_bulan, 0, ',', '.') }}</p>
-                <p class="text-xs text-gray-400 mt-1">Selama {{ $pinjaman->tenor_bulan }} bulan</p>
-            </div>
-            <div class="bg-white rounded-2xl shadow-sm border {{ $sisaPinjaman > 0 ? 'border-amber-200 bg-amber-50/30' : 'border-emerald-200 bg-emerald-50/30' }} p-5">
-                <p class="text-xs font-semibold {{ $sisaPinjaman > 0 ? 'text-amber-600' : 'text-emerald-600' }} uppercase tracking-wider mb-1.5">Sisa Pinjaman</p>
-                <p class="text-lg font-bold text-gray-900 truncate">Rp {{ number_format($sisaPinjaman, 0, ',', '.') }}</p>
-                <p class="text-xs text-gray-400 mt-1">{{ $sisaPinjaman == 0 ? 'Lunas ✓' : 'Belum terbayar' }}</p>
-            </div>
-        </div>
-
-        {{-- ══ UBAH STATUS ═══════════════════════════════════════════ --}}
-        @if ($pinjaman->status !== 'lunas' && $pinjaman->status !== 'ditolak')
-            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
-                <h3 class="text-sm font-semibold text-gray-900 mb-3">Ubah Status Pinjaman</h3>
-                <div class="flex flex-wrap gap-2">
-                    @if ($pinjaman->status === 'pending')
-                        <form method="POST" action="{{ route('pinjaman.updateStatus', $pinjaman) }}" id="form-setujui">
-                            @csrf @method('PATCH')
-                            <input type="hidden" name="status" value="disetujui">
-                            <button type="submit" id="btn-setujui"
-                                    onclick="return confirm('Setujui pinjaman ini?')"
-                                    class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium px-4 py-2 rounded-xl transition-all">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                                </svg>
-                                Setujui
-                            </button>
-                        </form>
-                        <form method="POST" action="{{ route('pinjaman.updateStatus', $pinjaman) }}" id="form-tolak">
-                            @csrf @method('PATCH')
-                            <input type="hidden" name="status" value="ditolak">
-                            <button type="submit" id="btn-tolak"
-                                    onclick="return confirm('Tolak pinjaman ini?')"
-                                    class="inline-flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white text-sm font-medium px-4 py-2 rounded-xl transition-all">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                                </svg>
-                                Tolak
-                            </button>
-                        </form>
-                    @endif
-                    @if ($pinjaman->status === 'disetujui')
-                        <form method="POST" action="{{ route('pinjaman.updateStatus', $pinjaman) }}" id="form-lunas">
-                            @csrf @method('PATCH')
-                            <input type="hidden" name="status" value="lunas">
-                            <button type="submit" id="btn-lunas"
-                                    onclick="return confirm('Tandai pinjaman ini sebagai LUNAS?')"
-                                    class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2 rounded-xl transition-all">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
-                                </svg>
-                                Tandai Lunas
-                            </button>
-                        </form>
-                    @endif
-                </div>
-            </div>
-        @endif
-
-        {{-- ══ INFO LENGKAP 2-KOLOM ══════════════════════════════════ --}}
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-
-            {{-- Detail Pinjaman --}}
-            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-                <div class="flex items-center gap-2.5 mb-5">
-                    <div class="w-8 h-8 bg-amber-50 rounded-xl flex items-center justify-center">
-                        <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                        </svg>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                <h3 class="text-sm font-semibold text-gray-900 mb-4">Informasi Pinjaman</h3>
+                <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                    <div>
+                        <dt class="text-gray-500">Anggota</dt>
+                        <dd class="mt-1 font-semibold text-gray-900">{{ $pinjaman->anggota->nama ?? '-' }}</dd>
                     </div>
-                    <h3 class="text-sm font-semibold text-gray-900">Informasi Pinjaman</h3>
-                </div>
-                <dl class="space-y-3.5">
-                    <div class="flex justify-between items-center gap-4">
-                        <dt class="text-sm text-gray-500">Nomor Pinjaman</dt>
-                        <dd><span class="font-mono text-xs font-semibold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg">{{ $pinjaman->nomor_pinjaman }}</span></dd>
+                    <div>
+                        <dt class="text-gray-500">Nomor Anggota</dt>
+                        <dd class="mt-1 font-mono text-gray-700">{{ $pinjaman->anggota->nomor_anggota ?? '-' }}</dd>
                     </div>
-                    <div class="border-t border-gray-50 pt-3.5 flex justify-between items-center gap-4">
-                        <dt class="text-sm text-gray-500">Jumlah Pinjaman</dt>
-                        <dd class="text-sm font-bold text-gray-900">Rp {{ number_format($pinjaman->jumlah_pinjaman, 0, ',', '.') }}</dd>
+                    <div>
+                        <dt class="text-gray-500">Tanggal Pengajuan</dt>
+                        <dd class="mt-1 font-semibold text-gray-900">{{ $pinjaman->tanggal_pengajuan?->format('d/m/Y') ?? '-' }}</dd>
                     </div>
-                    <div class="border-t border-gray-50 pt-3.5 flex justify-between items-center gap-4">
-                        <dt class="text-sm text-gray-500">Bunga / Bulan</dt>
-                        <dd class="text-sm font-semibold text-gray-800">{{ $pinjaman->bunga_persen }}%</dd>
+                    <div>
+                        <dt class="text-gray-500">Tanggal Disetujui</dt>
+                        <dd class="mt-1 font-semibold text-gray-900">{{ $pinjaman->tanggal_disetujui?->format('d/m/Y') ?? '-' }}</dd>
                     </div>
-                    <div class="border-t border-gray-50 pt-3.5 flex justify-between items-center gap-4">
-                        <dt class="text-sm text-gray-500">Tenor</dt>
-                        <dd class="text-sm font-semibold text-gray-800">{{ $pinjaman->tenor_bulan }} bulan</dd>
+                    <div>
+                        <dt class="text-gray-500">Jatuh Tempo Akhir</dt>
+                        <dd class="mt-1 font-semibold text-gray-900">{{ $pinjaman->tanggal_jatuh_tempo?->format('d/m/Y') ?? '-' }}</dd>
                     </div>
-                    <div class="border-t border-gray-50 pt-3.5 flex justify-between items-center gap-4">
-                        <dt class="text-sm text-gray-500">Tgl. Pengajuan</dt>
-                        <dd class="text-sm font-semibold text-gray-800">{{ $pinjaman->tanggal_pengajuan?->translatedFormat('d F Y') ?? '—' }}</dd>
+                    <div>
+                        <dt class="text-gray-500">Total Bunga</dt>
+                        <dd class="mt-1 font-semibold text-gray-900">Rp {{ number_format($totalBunga, 0, ',', '.') }}</dd>
                     </div>
-                    <div class="border-t border-gray-50 pt-3.5 flex justify-between items-center gap-4">
-                        <dt class="text-sm text-gray-500">Tgl. Disetujui</dt>
-                        <dd class="text-sm font-semibold text-gray-800">{{ $pinjaman->tanggal_disetujui?->translatedFormat('d F Y') ?? '—' }}</dd>
+                    <div class="sm:col-span-2">
+                        <dt class="text-gray-500">Tujuan</dt>
+                        <dd class="mt-1 text-gray-700">{{ $pinjaman->tujuan_pinjaman ?: '-' }}</dd>
                     </div>
-                    <div class="border-t border-gray-50 pt-3.5 flex justify-between items-center gap-4">
-                        <dt class="text-sm text-gray-500">Jatuh Tempo</dt>
-                        <dd class="text-sm font-semibold text-gray-800">{{ $pinjaman->tanggal_jatuh_tempo?->translatedFormat('d F Y') ?? '—' }}</dd>
-                    </div>
-                    @if ($pinjaman->tujuan_pinjaman)
-                        <div class="border-t border-gray-50 pt-3.5">
-                            <dt class="text-sm text-gray-500 mb-1.5">Tujuan Pinjaman</dt>
-                            <dd class="text-sm text-gray-700 bg-gray-50 rounded-xl p-3 leading-relaxed">{{ $pinjaman->tujuan_pinjaman }}</dd>
-                        </div>
-                    @endif
-                    <div class="border-t border-gray-50 pt-3.5 flex justify-between items-center gap-4">
-                        <dt class="text-sm text-gray-500">Diproses oleh</dt>
-                        <dd class="text-sm font-medium text-gray-800">{{ $pinjaman->diproses->name ?? '—' }}</dd>
+                    <div class="sm:col-span-2">
+                        <dt class="text-gray-500">Keterangan</dt>
+                        <dd class="mt-1 text-gray-700">{{ $pinjaman->keterangan ?: '-' }}</dd>
                     </div>
                 </dl>
             </div>
 
-            {{-- Jaminan --}}
-            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-                <div class="flex items-center justify-between mb-5">
-                    <div class="flex items-center gap-2.5">
-                        <div class="w-8 h-8 bg-indigo-50 rounded-xl flex items-center justify-center">
-                            <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
-                            </svg>
-                        </div>
-                        <h3 class="text-sm font-semibold text-gray-900">Data Jaminan</h3>
+            <div class="space-y-5">
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                    <h3 class="text-sm font-semibold text-gray-900 mb-4">Ubah Status</h3>
+                    <form method="POST" action="{{ route('pinjaman.updateStatus', $pinjaman) }}" class="space-y-3">
+                        @csrf
+                        @method('PATCH')
+                        <select name="status" class="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 bg-white">
+                            @foreach (['pending' => 'Pending', 'disetujui' => 'Disetujui', 'ditolak' => 'Ditolak', 'lunas' => 'Lunas'] as $value => $label)
+                                <option value="{{ $value }}" {{ $pinjaman->status === $value ? 'selected' : '' }}>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-all">
+                            Simpan Status
+                        </button>
+                    </form>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-sm font-semibold text-gray-900">Jaminan</h3>
+                        @if (! $pinjaman->jaminan)
+                            <a href="{{ route('jaminan.create', ['pinjaman_id' => $pinjaman->id]) }}" class="text-sm font-medium text-blue-600 hover:text-blue-700">Tambah</a>
+                        @endif
                     </div>
-                    @if (!$pinjaman->jaminan)
-                        <a href="{{ route('jaminan.create', ['pinjaman_id' => $pinjaman->id]) }}"
-                           class="text-xs font-medium text-blue-600 hover:underline">+ Tambah Jaminan</a>
+                    @if ($pinjaman->jaminan)
+                        <p class="font-semibold text-gray-900">{{ $pinjaman->jaminan->nama_jaminan }}</p>
+                        <p class="text-sm text-gray-500 mt-1">{{ $pinjaman->jaminan->jenis_jaminan }}</p>
+                        <p class="text-sm text-gray-700 mt-3">Nilai taksir: Rp {{ number_format($pinjaman->jaminan->nilai_taksir ?? 0, 0, ',', '.') }}</p>
+                        <a href="{{ route('jaminan.show', $pinjaman->jaminan) }}" class="inline-flex mt-4 text-sm font-medium text-blue-600 hover:text-blue-700">Lihat detail</a>
                     @else
-                        <a href="{{ route('jaminan.edit', $pinjaman->jaminan) }}"
-                           class="text-xs font-medium text-amber-600 hover:underline">Edit Jaminan</a>
+                        <p class="text-sm text-gray-500">Belum ada jaminan untuk pinjaman ini.</p>
                     @endif
                 </div>
-
-                @if ($pinjaman->jaminan)
-                    <dl class="space-y-3.5">
-                        <div class="flex justify-between items-center gap-4">
-                            <dt class="text-sm text-gray-500">Jenis Jaminan</dt>
-                            <dd>
-                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-700">
-                                    {{ $pinjaman->jaminan->jenis_jaminan }}
-                                </span>
-                            </dd>
-                        </div>
-                        <div class="border-t border-gray-50 pt-3.5 flex justify-between items-start gap-4">
-                            <dt class="text-sm text-gray-500">Nama Jaminan</dt>
-                            <dd class="text-sm font-semibold text-gray-800 text-right">{{ $pinjaman->jaminan->nama_jaminan }}</dd>
-                        </div>
-                        <div class="border-t border-gray-50 pt-3.5 flex justify-between items-center gap-4">
-                            <dt class="text-sm text-gray-500">Nilai Taksir</dt>
-                            <dd class="text-sm font-bold text-gray-900">
-                                @if ($pinjaman->jaminan->nilai_taksir)
-                                    Rp {{ number_format($pinjaman->jaminan->nilai_taksir, 0, ',', '.') }}
-                                @else
-                                    —
-                                @endif
-                            </dd>
-                        </div>
-                        @if ($pinjaman->jaminan->keterangan)
-                            <div class="border-t border-gray-50 pt-3.5">
-                                <dt class="text-sm text-gray-500 mb-1.5">Keterangan</dt>
-                                <dd class="text-sm text-gray-700 bg-gray-50 rounded-xl p-3">{{ $pinjaman->jaminan->keterangan }}</dd>
-                            </div>
-                        @endif
-                        @if ($pinjaman->jaminan->file_path)
-                            <div class="border-t border-gray-50 pt-3.5 flex justify-between items-center gap-4">
-                                <dt class="text-sm text-gray-500">Dokumen Jaminan</dt>
-                                <dd>
-                                    <a href="{{ Storage::url($pinjaman->jaminan->file_path) }}" target="_blank"
-                                       class="inline-flex items-center gap-1.5 text-xs font-medium text-blue-600 hover:underline">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
-                                        </svg>
-                                        Lihat Dokumen
-                                    </a>
-                                </dd>
-                            </div>
-                        @endif
-                        <div class="border-t border-gray-50 pt-3.5">
-                            <a href="{{ route('jaminan.show', $pinjaman->jaminan) }}"
-                               class="text-xs font-medium text-indigo-600 hover:underline">Detail jaminan selengkapnya →</a>
-                        </div>
-                    </dl>
-                @else
-                    <div class="flex flex-col items-center py-8 text-center">
-                        <div class="w-12 h-12 bg-gray-100 rounded-xl flex items-center justify-center mb-3">
-                            <svg class="w-6 h-6 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
-                            </svg>
-                        </div>
-                        <p class="text-sm text-gray-500 font-medium">Belum ada data jaminan</p>
-                        <a href="{{ route('jaminan.create', ['pinjaman_id' => $pinjaman->id]) }}"
-                           class="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-blue-600 hover:underline">
-                            + Tambahkan jaminan
-                        </a>
-                    </div>
-                @endif
             </div>
         </div>
 
-        {{-- ══ JADWAL ANGSURAN ═══════════════════════════════════════ --}}
-        @if ($pinjaman->status === 'disetujui' || $pinjaman->status === 'lunas')
-            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-                <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-                    <div class="flex items-center gap-2.5">
-                        <div class="w-8 h-8 bg-blue-50 rounded-xl flex items-center justify-center">
-                            <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                            </svg>
-                        </div>
-                        <h3 class="text-sm font-semibold text-gray-900">Jadwal Angsuran</h3>
+        {{-- ══ RIWAYAT ANGSURAN ════════════════════════════════════════ --}}
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 bg-emerald-50 rounded-xl flex items-center justify-center">
+                        <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
                     </div>
-                    <span class="text-xs text-gray-400">{{ $pinjaman->tenor_bulan }} angsuran</span>
+                    <h3 class="text-sm font-semibold text-gray-900">Riwayat Angsuran</h3>
                 </div>
-                <div class="overflow-x-auto max-h-72 overflow-y-auto">
-                    <table class="w-full text-sm">
-                        <thead class="sticky top-0">
-                            <tr class="bg-gray-50 border-b border-gray-100">
-                                <th class="text-left px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Ke-</th>
-                                <th class="text-left px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap">Jatuh Tempo</th>
-                                <th class="text-right px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Pokok</th>
-                                <th class="text-right px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Bunga</th>
-                                <th class="text-right px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Total</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-gray-50">
-                            @foreach ($jadwalAngsuran as $j)
-                                <tr class="hover:bg-gray-50/70 transition-colors">
-                                    <td class="px-5 py-3">
-                                        <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 text-blue-700 text-xs font-bold">
-                                            {{ $j['ke_angsuran'] }}
+                @if ($pinjaman->status === 'disetujui')
+                    <a href="{{ route('angsuran.create', ['pinjaman_id' => $pinjaman->id]) }}"
+                       id="btn-catat-angsuran"
+                       class="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg transition-colors">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                        </svg>
+                        Catat Pembayaran
+                    </a>
+                @endif
+            </div>
+
+            {{-- Progress Summary --}}
+            <div class="grid grid-cols-3 divide-x divide-gray-100 border-b border-gray-100">
+                <div class="p-4">
+                    <p class="text-xs font-semibold text-emerald-600 uppercase tracking-wide mb-1">Total Terbayar</p>
+                    <p class="text-base font-bold text-gray-900 truncate">Rp {{ number_format($totalTerbayar, 0, ',', '.') }}</p>
+                </div>
+                <div class="p-4">
+                    <p class="text-xs font-semibold text-amber-600 uppercase tracking-wide mb-1">Sisa Pokok</p>
+                    <p class="text-base font-bold text-gray-900 truncate">Rp {{ number_format($sisaPinjaman, 0, ',', '.') }}</p>
+                </div>
+                <div class="p-4">
+                    <p class="text-xs font-semibold text-blue-600 uppercase tracking-wide mb-1.5">Pelunasan</p>
+                    <div class="flex items-center gap-2">
+                        <div class="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
+                            <div class="h-2 rounded-full {{ $persentase >= 100 ? 'bg-emerald-500' : 'bg-blue-500' }}"
+                                 style="width: {{ $persentase }}%"></div>
+                        </div>
+                        <span class="text-xs font-bold {{ $persentase >= 100 ? 'text-emerald-600' : 'text-gray-700' }} flex-shrink-0">{{ $persentase }}%</span>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Tabel --}}
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead>
+                        <tr class="bg-gray-50 border-b border-gray-100">
+                            <th class="text-center px-4 py-3 text-xs font-semibold text-gray-500 uppercase w-12">Ke</th>
+                            <th class="text-right px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Pokok</th>
+                            <th class="text-right px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Bunga</th>
+                            <th class="text-right px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Tagihan</th>
+                            <th class="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase whitespace-nowrap">Jatuh Tempo</th>
+                            <th class="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase whitespace-nowrap">Tgl Bayar</th>
+                            <th class="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Keterangan</th>
+                            <th class="text-center px-4 py-3 text-xs font-semibold text-gray-500 uppercase">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-50">
+                        @forelse ($pinjaman->angsurans->count() ? $pinjaman->angsurans->sortBy('ke_angsuran') : collect($jadwalAngsuran) as $a)
+                            @php
+                                $isModel    = $a instanceof \App\Models\Angsuran;
+                                $status     = $isModel ? $a->status : 'belum';
+                                $ke         = $isModel ? $a->ke_angsuran : $a['ke_angsuran'];
+                                $pokok      = $isModel ? $a->jumlah_pokok : $a['jumlah_pokok'];
+                                $bunga      = $isModel ? $a->jumlah_bunga : $a['jumlah_bunga'];
+                                $tagihan    = $isModel ? $a->jumlah_angsuran : $a['jumlah_angsuran'];
+                                $jatuhTempo = $isModel ? $a->tanggal_jatuh_tempo?->format('d/m/Y') : \Carbon\Carbon::parse($a['tanggal_jatuh_tempo'])->format('d/m/Y');
+                                $tglBayar   = $isModel ? $a->tanggal_angsuran?->translatedFormat('d M Y') : null;
+                                $ket        = $isModel ? $a->keterangan : null;
+                                $statusCfg  = match($status) {
+                                    'sudah'     => ['bg-emerald-100 text-emerald-700', 'Lunas', 'bg-emerald-50/50'],
+                                    'terlambat' => ['bg-red-100 text-red-700',         'Terlambat', 'bg-red-50/30'],
+                                    default     => ['bg-gray-100 text-gray-600',        'Belum', ''],
+                                };
+                            @endphp
+                            <tr class="hover:bg-gray-50/80 transition-colors {{ $statusCfg[2] }}">
+                                <td class="px-4 py-3 text-center">
+                                    <span class="inline-flex items-center justify-center w-7 h-7 rounded-full {{ $status === 'sudah' ? 'bg-emerald-100 text-emerald-700' : 'bg-blue-100 text-blue-700' }} text-xs font-bold">
+                                        {{ $ke }}
+                                    </span>
+                                </td>
+                                <td class="px-4 py-3 text-right text-gray-700">Rp {{ number_format($pokok, 0, ',', '.') }}</td>
+                                <td class="px-4 py-3 text-right text-gray-700">Rp {{ number_format($bunga, 0, ',', '.') }}</td>
+                                <td class="px-4 py-3 text-right font-semibold text-gray-900">Rp {{ number_format($tagihan, 0, ',', '.') }}</td>
+                                <td class="px-4 py-3 text-gray-600 whitespace-nowrap">{{ $jatuhTempo }}</td>
+                                <td class="px-4 py-3 whitespace-nowrap {{ $tglBayar ? 'text-emerald-700 font-medium' : 'text-gray-400' }}">
+                                    {{ $tglBayar ?? '—' }}
+                                </td>
+                                <td class="px-4 py-3 text-gray-500 text-xs max-w-xs truncate">{{ $ket ?: '—' }}</td>
+                                <td class="px-4 py-3 text-center whitespace-nowrap">
+                                    @if ($isModel && $status !== 'sudah' && $pinjaman->status === 'disetujui')
+                                        <a href="{{ route('angsuran.create', ['pinjaman_id' => $pinjaman->id]) }}"
+                                           class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold {{ $statusCfg[0] }} hover:opacity-80 transition-opacity">
+                                            {{ $statusCfg[1] }}
+                                        </a>
+                                    @else
+                                        <span class="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold {{ $statusCfg[0] }}">
+                                            {{ $statusCfg[1] }}
                                         </span>
-                                    </td>
-                                    <td class="px-5 py-3 text-gray-600 whitespace-nowrap">
-                                        {{ \Carbon\Carbon::parse($j['tanggal_jatuh_tempo'])->translatedFormat('d M Y') }}
-                                    </td>
-                                    <td class="px-5 py-3 text-right text-gray-700">Rp {{ number_format($j['jumlah_pokok'], 0, ',', '.') }}</td>
-                                    <td class="px-5 py-3 text-right text-gray-500">Rp {{ number_format($j['jumlah_bunga'], 0, ',', '.') }}</td>
-                                    <td class="px-5 py-3 text-right font-semibold text-gray-900">Rp {{ number_format($j['jumlah_angsuran'], 0, ',', '.') }}</td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        @endif
-
-        {{-- ══ QUICK LINKS ══════════════════════════════════════════ --}}
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
-            <h3 class="text-sm font-semibold text-gray-900 mb-4">Data Terkait</h3>
-            <div class="flex flex-wrap gap-3">
-                @if ($pinjaman->anggota)
-                    <a href="{{ route('anggota.show', $pinjaman->anggota) }}"
-                       class="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-gray-200 hover:border-blue-200 hover:bg-blue-50 text-sm font-medium text-gray-700 hover:text-blue-700 transition-all">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-                        </svg>
-                        Profil Anggota
-                    </a>
-                @endif
-                @if ($pinjaman->jaminan)
-                    <a href="{{ route('jaminan.show', $pinjaman->jaminan) }}"
-                       class="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-gray-200 hover:border-indigo-200 hover:bg-indigo-50 text-sm font-medium text-gray-700 hover:text-indigo-700 transition-all">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
-                        </svg>
-                        Detail Jaminan
-                    </a>
-                @endif
-                <a href="{{ route('pinjaman.index') }}"
-                   class="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-gray-200 hover:border-gray-300 hover:bg-gray-50 text-sm font-medium text-gray-700 transition-all">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/>
-                    </svg>
-                    Semua Pinjaman
-                </a>
+                                    @endif
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="8" class="px-6 py-10 text-center text-gray-500">Belum ada jadwal angsuran.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
             </div>
         </div>
-
     </div>
 </x-app-layout>
+

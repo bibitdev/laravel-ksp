@@ -14,7 +14,6 @@ class KategoriDokumenController extends Controller
      */
     public function index(): View
     {
-        // TODO: implement — tampilkan semua kategori dokumen
         $kategoris = KategoriDokumen::withCount('dokumens')->orderBy('nama_kategori')->paginate(15);
 
         return view('kategori-dokumen.index', compact('kategoris'));
@@ -25,7 +24,6 @@ class KategoriDokumenController extends Controller
      */
     public function create(): View
     {
-        // TODO: implement — form tambah kategori baru
         return view('kategori-dokumen.create');
     }
 
@@ -34,7 +32,6 @@ class KategoriDokumenController extends Controller
      */
     public function store(KategoriDokumenRequest $request): RedirectResponse
     {
-        // TODO: implement — simpan kategori baru
         KategoriDokumen::create($request->validated());
 
         return redirect()->route('kategori-dokumen.index')
@@ -46,7 +43,6 @@ class KategoriDokumenController extends Controller
      */
     public function edit(KategoriDokumen $kategoriDokumen): View
     {
-        // TODO: implement — form edit kategori
         return view('kategori-dokumen.edit', compact('kategoriDokumen'));
     }
 
@@ -55,7 +51,6 @@ class KategoriDokumenController extends Controller
      */
     public function update(KategoriDokumenRequest $request, KategoriDokumen $kategoriDokumen): RedirectResponse
     {
-        // TODO: implement — update kategori
         $kategoriDokumen->update($request->validated());
 
         return redirect()->route('kategori-dokumen.index')
@@ -67,7 +62,6 @@ class KategoriDokumenController extends Controller
      */
     public function destroy(KategoriDokumen $kategoriDokumen): RedirectResponse
     {
-        // TODO: implement — validasi apakah masih ada dokumen yang terhubung
         if ($kategoriDokumen->dokumens()->exists()) {
             return redirect()->route('kategori-dokumen.index')
                 ->with('error', 'Kategori tidak bisa dihapus karena masih memiliki dokumen.');

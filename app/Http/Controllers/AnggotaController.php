@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\AnggotaRequest;
 use App\Models\Anggota;
+use App\Services\PinjamanService;
 use App\Services\SimpananService;
 use App\Traits\HasDocumentUpload;
 use Illuminate\Http\RedirectResponse;
@@ -89,15 +90,19 @@ class AnggotaController extends Controller
         $pinjamanAktif = $anggota->pinjamans()->where('status', 'disetujui')->count();
 
         // Rekap simpanan per jenis untuk dashboard anggota
-        $simpananService = app(SimpananService::class);
-        $rekapSimpanan   = $simpananService->getRekap($anggota->id);
+        $simpananService  = app(SimpananService::class);
+        $rekapSimpanan    = $simpananService->getRekap($anggota->id);
+
+        $pinjamanService  = app(PinjamanService::class);
+        $ringkasanPinjaman = $pinjamanService->getRingkasanAnggota($anggota->id);
 
         return view('anggota.show', compact(
             'anggota',
             'totalSimpanan',
             'totalPinjaman',
             'pinjamanAktif',
-            'rekapSimpanan'
+            'rekapSimpanan',
+            'ringkasanPinjaman'
         ));
     }
 

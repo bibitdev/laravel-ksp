@@ -238,26 +238,95 @@
     </div>
 
     {{-- ═══════════════════════════════════════════
-         INFO TAMBAHAN (Angsuran Jatuh Tempo)
+         ANGSURAN JATUH TEMPO (WIDGET)
          ═══════════════════════════════════════════ --}}
-    @if($angsuran_jatuh_tempo > 0)
-        <div class="mt-6 bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start gap-3">
-            <div class="flex-shrink-0 w-8 h-8 bg-amber-100 rounded-xl flex items-center justify-center mt-0.5">
-                <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                          d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                </svg>
+    <div class="mt-6 bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 bg-amber-50 rounded-xl flex items-center justify-center">
+                    <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="text-sm font-semibold text-gray-900">Angsuran Jatuh Tempo</h3>
+                    <p class="text-xs text-gray-500 mt-0.5">Belum dibayar dalam 7 hari ke depan</p>
+                </div>
             </div>
-            <div>
-                <p class="text-sm font-semibold text-amber-800">Angsuran Jatuh Tempo Bulan Ini</p>
-                <p class="text-sm text-amber-700 mt-0.5">
-                    Ada <strong>{{ $angsuran_jatuh_tempo }}</strong> angsuran yang jatuh tempo bulan ini dan belum dibayar.
-                    @if(auth()->user()->isAdmin())
-                        <a href="{{ route('angsuran.index') }}" class="underline font-medium">Kelola angsuran →</a>
-                    @endif
-                </p>
-            </div>
+            @if(auth()->user()->isAdmin())
+                <a href="{{ route('angsuran.index', ['status' => 'belum']) }}"
+                   class="text-xs font-medium text-blue-600 hover:underline">
+                    Kelola semua →
+                </a>
+            @endif
         </div>
-    @endif
+
+        @if($angsuran_jatuh_tempo_list->isEmpty())
+            <div class="px-6 py-10 text-center">
+                <div class="w-12 h-12 bg-emerald-100 rounded-2xl flex items-center justify-center mx-auto mb-3">
+                    <svg class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <p class="text-sm font-medium text-gray-600">Tidak ada angsuran jatuh tempo</p>
+                <p class="text-xs text-gray-400 mt-0.5">Semua angsuran berjalan dengan baik</p>
+            </div>
+        @else
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead>
+                        <tr class="bg-gray-50 border-b border-gray-100">
+                            <th class="text-left px-6 py-3 text-xs font-semibold text-gray-500 uppercase">Anggota</th>
+                            <th class="text-left px-6 py-3 text-xs font-semibold text-gray-500 uppercase whitespace-nowrap">No. Pinjaman</th>
+                            <th class="text-left px-6 py-3 text-xs font-semibold text-gray-500 uppercase whitespace-nowrap">Jatuh Tempo</th>
+                            <th class="text-right px-6 py-3 text-xs font-semibold text-gray-500 uppercase">Nominal</th>
+                            <th class="text-center px-6 py-3 text-xs font-semibold text-gray-500 uppercase">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-50">
+                        @foreach($angsuran_jatuh_tempo_list as $jt)
+                            @php
+                                $isOverdue = $jt->tanggal_jatuh_tempo?->isPast();
+                            @endphp
+                            <tr class="hover:bg-amber-50/50 transition-colors">
+                                <td class="px-6 py-3.5">
+                                    <p class="font-semibold text-gray-900">{{ $jt->pinjaman->anggota->nama ?? '—' }}</p>
+                                    <p class="text-xs text-gray-400 font-mono mt-0.5">{{ $jt->pinjaman->anggota->nomor_anggota ?? '' }}</p>
+                                </td>
+                                <td class="px-6 py-3.5">
+                                    @if($jt->pinjaman)
+                                        <a href="{{ route('pinjaman.show', $jt->pinjaman) }}"
+                                           class="font-mono text-xs font-semibold text-blue-700 bg-blue-50 px-2 py-1 rounded-lg hover:bg-blue-100 transition-colors">
+                                            {{ $jt->pinjaman->nomor_pinjaman }}
+                                        </a>
+                                    @else
+                                        <span class="text-gray-400">—</span>
+                                    @endif
+                                </td>
+                                <td class="px-6 py-3.5 whitespace-nowrap">
+                                    <span class="{{ $isOverdue ? 'text-red-600 font-semibold' : 'text-gray-700' }}">
+                                        {{ $jt->tanggal_jatuh_tempo?->translatedFormat('d M Y') ?? '—' }}
+                                    </span>
+                                    @if ($isOverdue)
+                                        <span class="block text-xs text-red-500">{{ $jt->tanggal_jatuh_tempo->diffForHumans() }}</span>
+                                    @endif
+                                </td>
+                                <td class="px-6 py-3.5 text-right font-semibold text-gray-900 whitespace-nowrap">
+                                    Rp {{ number_format($jt->jumlah_angsuran, 0, ',', '.') }}
+                                </td>
+                                <td class="px-6 py-3.5 text-center">
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold
+                                        {{ $jt->status === 'terlambat' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700' }}">
+                                        {{ $jt->status === 'terlambat' ? 'Terlambat' : 'Belum Bayar' }}
+                                    </span>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
+    </div>
 
 </x-app-layout>

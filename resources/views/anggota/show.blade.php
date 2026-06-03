@@ -235,6 +235,90 @@
         </div>
 
         {{-- ═══════════════════════════════════
+             RINGKASAN PINJAMAN
+             ═══════════════════════════════════ --}}
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 bg-amber-50 rounded-xl flex items-center justify-center">
+                        <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-sm font-semibold text-gray-900">Ringkasan Pinjaman</h3>
+                </div>
+                <a href="{{ route('pinjaman.index', ['search' => $anggota->nomor_anggota]) }}"
+                   class="text-xs font-medium text-blue-600 hover:underline">
+                    Lihat semua →
+                </a>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 divide-x divide-y lg:divide-y-0 divide-gray-100">
+                {{-- Pinjaman Aktif --}}
+                <div class="p-5">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span>
+                        <p class="text-xs font-semibold text-amber-600 uppercase tracking-wide">Aktif</p>
+                    </div>
+                    <p class="text-2xl font-bold text-gray-900">
+                        {{ $ringkasanPinjaman['aktif'] }}
+                    </p>
+                    <p class="text-xs text-gray-400 mt-0.5">pinjaman berjalan</p>
+                </div>
+
+                {{-- Total Nominal --}}
+                <div class="p-5">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-blue-500 inline-block"></span>
+                        <p class="text-xs font-semibold text-blue-600 uppercase tracking-wide">Total Nominal</p>
+                    </div>
+                    <p class="text-lg font-bold text-gray-900 truncate">
+                        Rp {{ number_format($ringkasanPinjaman['totalNominal'], 0, ',', '.') }}
+                    </p>
+                    <p class="text-xs text-gray-400 mt-0.5">akumulasi semua pinjaman</p>
+                </div>
+
+                {{-- Total Sisa --}}
+                <div class="p-5">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-red-400 inline-block"></span>
+                        <p class="text-xs font-semibold text-red-500 uppercase tracking-wide">Sisa Pinjaman</p>
+                    </div>
+                    <p class="text-lg font-bold text-gray-900 truncate">
+                        Rp {{ number_format($ringkasanPinjaman['sisaTotal'], 0, ',', '.') }}
+                    </p>
+                    <p class="text-xs text-gray-400 mt-0.5">belum terbayar</p>
+                </div>
+
+                {{-- Status Terakhir --}}
+                <div class="p-5 bg-gray-50/60">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-gray-400 inline-block"></span>
+                        <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Status Terakhir</p>
+                    </div>
+                    @php
+                        $statusTerakhir = $ringkasanPinjaman['statusTerakhir'];
+                        $badgeCfg = match($statusTerakhir) {
+                            'pending'   => ['bg-yellow-100 text-yellow-700', 'Pending'],
+                            'disetujui' => ['bg-amber-100 text-amber-700', 'Berjalan'],
+                            'ditolak'   => ['bg-red-100 text-red-700', 'Ditolak'],
+                            'lunas'     => ['bg-emerald-100 text-emerald-700', 'Lunas'],
+                            default     => ['bg-gray-100 text-gray-500', '—'],
+                        };
+                    @endphp
+                    @if ($statusTerakhir)
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold {{ $badgeCfg[0] }}">
+                            {{ $badgeCfg[1] }}
+                        </span>
+                        <p class="text-xs text-gray-400 mt-2">pinjaman terakhir</p>
+                    @else
+                        <p class="text-sm text-gray-400 mt-1">Belum ada</p>
+                    @endif
+                </div>
+            </div>
+        </div>
+
+        {{-- ═══════════════════════════════════
              DATA LENGKAP
              ═══════════════════════════════════ --}}
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
